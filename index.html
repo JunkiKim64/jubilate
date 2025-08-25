@@ -1,0 +1,446 @@
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유빌라떼 성가대 출석부</title>
+    <style>
+        :root {
+            --soprano-bg: #fde2e4;
+            --alto-bg: #d2e7de;
+            --tenor-bg: #e2e4f5;
+            --bass-bg: #fcf6bd;
+            --border-color: #ddd;
+            --text-color: #333;
+            --header-bg: #4a5568;
+            --white: #fff;
+            --danger-color: #e53e3e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 1rem;
+            background-color: #f7fafc;
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--header-bg);
+            color: var(--white);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+        }
+
+        .date-selector {
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .date-selector label {
+            font-weight: bold;
+        }
+
+        .date-selector input[type="date"] {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .choir-part {
+            margin-bottom: 1rem;
+        }
+
+        .part-header {
+            padding: 0.75rem 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--white);
+        }
+
+        .soprano-header { background-color: #c9898e; }
+        .alto-header { background-color: #7aa08b; }
+        .tenor-header { background-color: #898dc7; }
+        .bass-header { background-color: #d1c573; }
+        
+        .part-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            padding: 1rem;
+        }
+
+        .member-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-radius: 6px;
+            position: relative;
+        }
+        
+        .soprano-card { background-color: var(--soprano-bg); }
+        .alto-card { background-color: var(--alto-bg); }
+        .tenor-card { background-color: var(--tenor-bg); }
+        .bass-card { background-color: var(--bass-bg); }
+
+        .member-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-grow: 1;
+        }
+        
+        .member-info label {
+            cursor: pointer;
+        }
+        
+        .member-name {
+            font-weight: 500;
+        }
+        
+        .absence-count {
+            background-color: rgba(0,0,0,0.1);
+            color: #333;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 4px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0 5px;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+        
+        .member-card:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .management-section {
+            padding: 1rem;
+            background-color: #edf2f7;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .management-section h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+        }
+
+        #add-member-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        #add-member-form select, #add-member-form input {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        #add-member-form button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--header-bg);
+            color: var(--white);
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        #add-member-form button:hover {
+            background-color: #2d3748;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>유빌라떼 성가대 출석부</h1>
+        </header>
+
+        <div class="date-selector">
+            <label for="attendance-date">날짜:</label>
+            <input type="date" id="attendance-date">
+        </div>
+
+        <main id="choir-list">
+            <!-- 성가대원 목록이 여기에 동적으로 생성됩니다. -->
+        </main>
+
+        <div class="management-section">
+            <h2>단원 관리</h2>
+            <form id="add-member-form">
+                <select id="new-member-part" required>
+                    <option value="소프라노">소프라노</option>
+                    <option value="알토">알토</option>
+                    <option value="테너">테너</option>
+                    <option value="베이스">베이스</option>
+                </select>
+                <input type="text" id="new-member-name" placeholder="이름" required>
+                <input type="text" id="new-member-baptismal-name" placeholder="세례명" required>
+                <button type="submit">단원 추가</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 초기 단원 명단 데이터 (수정됨)
+            const initialData = `
+소프라노,김세정 데레사
+소프라노,최성신 실비아
+소프라노,이민숙 율리아나
+소프라노,이하정 카타리나
+소프라노,정계순 가밀라
+소프라노,문경아 베로니카
+소프라노,김미경 스텔라
+소프라노,송영숙 크리스티나
+소프라노,양화규 미카엘라
+소프라노,이정희 폼포사
+소프라노,이안나 안나
+소프라노,정수례 데레사
+소프라노,하정희 정희바르바라
+소프라노,길혜령 히야친따
+소프라노,김복심 릴리안
+소프라노,정소진 힐데가르트
+소프라노,허윤희 아녜스
+알토,강춘옥 엘리사벳
+알토,이순애 말가리다
+알토,홍정화 베로니카
+알토,김주희 루치아
+알토,권계숙 스텔라
+알토,지미자 누갈다
+알토,박혜옥 아가다
+알토,최유경 세레나
+알토,정회숙 카타리나
+알토,고상희 글라라
+알토,이원희 마리아
+테너,박규태 시몬
+테너,장서규 미카엘
+테너,신용규 그레고리오
+테너,채관중 다니엘
+테너,이현수 마르치아노
+테너,송용오 바오로
+베이스,박태일 토마스
+베이스,유호봉 파우스티노
+베이스,김준기 케빈
+베이스,강태욱 미카엘
+베이스,임태석 레오
+베이스,조광제 베네딕토
+베이스,김주완 미카엘
+            `.trim();
+
+            const dateInput = document.getElementById('attendance-date');
+            const choirListContainer = document.getElementById('choir-list');
+            const addMemberForm = document.getElementById('add-member-form');
+            const newMemberPart = document.getElementById('new-member-part');
+            const newMemberName = document.getElementById('new-member-name');
+            const newMemberBaptismalName = document.getElementById('new-member-baptismal-name');
+
+            let members = [];
+            let attendance = {};
+
+            function getTodayDateString() {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            function loadData() {
+                const storedMembers = localStorage.getItem('choirMembers');
+                const storedAttendance = localStorage.getItem('choirAttendance');
+
+                // 사용자가 처음 접속했거나, 로컬 데이터가 없을 때만 initialData를 사용합니다.
+                // 만약 이전에 접속해서 데이터를 수정했다면(예: 단원 추가/삭제), 그 데이터가 유지됩니다.
+                if (storedMembers) {
+                    members = JSON.parse(storedMembers);
+                } else {
+                    members = initialData.split('\n').map((line, index) => {
+                        const [part, fullName] = line.split(',');
+                        return {
+                            id: Date.now() + index,
+                            part: part.trim(),
+                            name: fullName.trim()
+                        };
+                    });
+                }
+                
+                if (storedAttendance) {
+                    attendance = JSON.parse(storedAttendance);
+                }
+                
+                saveData();
+            }
+
+            function saveData() {
+                localStorage.setItem('choirMembers', JSON.stringify(members));
+                localStorage.setItem('choirAttendance', JSON.stringify(attendance));
+            }
+            
+            function calculateAbsences(memberId) {
+                return Object.values(attendance).reduce((count, absentIds) => {
+                    if (absentIds.includes(memberId)) {
+                        return count + 1;
+                    }
+                    return count;
+                }, 0);
+            }
+
+            function render() {
+                const selectedDate = dateInput.value;
+                const absentToday = attendance[selectedDate] || [];
+                
+                choirListContainer.innerHTML = '';
+                const parts = ['소프라노', '알토', '테너', '베이스'];
+
+                parts.forEach(part => {
+                    const partMembers = members.filter(m => m.part === part);
+                    if (partMembers.length === 0) return;
+
+                    const partSection = document.createElement('div');
+                    partSection.className = 'choir-part';
+                    
+                    const partId = part.toLowerCase();
+
+                    partSection.innerHTML = `
+                        <div class="part-header ${partId}-header">${part} (${partMembers.length}명)</div>
+                        <div class="part-grid">
+                            ${partMembers.map(member => `
+                                <div class="member-card ${partId}-card">
+                                    <div class="member-info">
+                                        <input type="checkbox" id="member-${member.id}" data-id="${member.id}" ${absentToday.includes(member.id) ? 'checked' : ''}>
+                                        <label for="member-${member.id}">
+                                            <span class="member-name">${member.name}</span>
+                                            <span class="absence-count" title="총 결석 횟수">${calculateAbsences(member.id)}</span>
+                                        </label>
+                                    </div>
+                                    <button class="delete-btn" data-id="${member.id}" title="단원 삭제">&times;</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    choirListContainer.appendChild(partSection);
+                });
+            }
+            
+            function handleAttendanceChange(e) {
+                if (e.target.type !== 'checkbox') return;
+
+                const memberId = parseInt(e.target.dataset.id);
+                const selectedDate = dateInput.value;
+                
+                if (!attendance[selectedDate]) {
+                    attendance[selectedDate] = [];
+                }
+
+                const absentIds = new Set(attendance[selectedDate]);
+                if (e.target.checked) {
+                    absentIds.add(memberId);
+                } else {
+                    absentIds.delete(memberId);
+                }
+                
+                attendance[selectedDate] = Array.from(absentIds);
+                saveData();
+                render();
+            }
+            
+            function handleMemberDelete(e) {
+                if (!e.target.classList.contains('delete-btn')) return;
+                
+                const memberId = parseInt(e.target.dataset.id);
+                const memberToDelete = members.find(m => m.id === memberId);
+
+                if (confirm(`'${memberToDelete.name}' 단원을 정말 삭제하시겠습니까? 모든 출석 기록이 함께 삭제됩니다.`)) {
+                    members = members.filter(m => m.id !== memberId);
+                    
+                    // 출석 기록에서도 해당 단원 삭제
+                    Object.keys(attendance).forEach(date => {
+                        attendance[date] = attendance[date].filter(id => id !== memberId);
+                    });
+
+                    saveData();
+                    render();
+                }
+            }
+
+            function handleAddMember(e) {
+                e.preventDefault();
+                const part = newMemberPart.value;
+                const name = newMemberName.value.trim();
+                const baptismalName = newMemberBaptismalName.value.trim();
+
+                if (!name || !baptismalName) {
+                    alert('이름과 세례명을 모두 입력해주세요.');
+                    return;
+                }
+                
+                const newMember = {
+                    id: Date.now(),
+                    part: part,
+                    name: `${name} ${baptismalName}`
+                };
+                
+                members.push(newMember);
+                members.sort((a, b) => a.name.localeCompare(b.name, 'ko')); // 이름순 정렬
+                saveData();
+                render();
+                
+                addMemberForm.reset();
+            }
+
+            // 초기화
+            dateInput.value = getTodayDateString();
+            loadData();
+            render();
+
+            // 이벤트 리스너
+            dateInput.addEventListener('change', render);
+            choirListContainer.addEventListener('change', handleAttendanceChange);
+            choirListContainer.addEventListener('click', handleMemberDelete);
+            addMemberForm.addEventListener('submit', handleAddMember);
+        });
+    </script>
+</body>
+</html>
